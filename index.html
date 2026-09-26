@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="theme-color" content="#06090F"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CampusAssist"/>
+<title>CampusAssist · SAU</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#06090F;color:#EDF2F7;font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent;}
+  input,select,textarea,button{font-family:'DM Sans',sans-serif;}
+  ::-webkit-scrollbar{width:0;}
+  input::placeholder,textarea::placeholder{color:#4A5568;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useRef,useEffect}=React;
+
+const C={
+  bg:"#06090F",surface:"#0D1117",card:"#111820",border:"#1C2532",
+  teal:"#00BFA6",tealDim:"#00BFA620",tealBorder:"#00BFA640",
+  gold:"#F5A623",goldDim:"#F5A62318",goldBorder:"#F5A62340",
+  green:"#2DD4BF",red:"#FF5757",redDim:"#FF575718",
+  blue:"#4DA6FF",blueDim:"#4DA6FF18",purple:"#C084FC",purpleDim:"#C084FC18",
+  text:"#EDF2F7",sub:"#8896A7",muted:"#4A5568",
+};
+const FD="'Playfair Display',serif";
+
+const POSTS=[
+  {id:1,author:"Dr. Rahman",dept:"Genetics",avatar:"DR",type:"request",category:"Design",title:"Need PPT for Seminar",desc:"20-slide presentation on plant genetics for upcoming faculty seminar. Figures and layout provided. Clean and professional design needed.",pay:500,payType:"paid",duration:"2 days",tags:["PowerPoint","Design"],posted:"10m ago",applicants:3,contact:"rahman@sau.edu.bd",phone:"01711-000001",urgent:true,rating:4.9,reviews:12},
+  {id:2,author:"Rahim (Student)",dept:"Agronomy",avatar:"RA",type:"offer",category:"Data/Analysis",title:"Available: SPSS & R Analysis",desc:"I can assist with statistical analysis, ANOVA, correlation, path coefficient analysis. Free for peers, negotiable for faculty.",pay:0,payType:"free",duration:"Flexible",tags:["SPSS","R","Statistics"],posted:"30m ago",applicants:0,contact:"rahim@student.sau.edu",phone:"01800-000010",urgent:false,rating:4.7,reviews:8},
+  {id:3,author:"Prof. Hasan",dept:"Agronomy",avatar:"PH",type:"request",category:"Field Work",title:"Field Data Collection – Blackgram Trial",desc:"Collect morphological data from trial plots, morning shifts only. Training provided. 5 days needed in the field.",pay:800,payType:"paid",duration:"5 days",tags:["Field Work","Blackgram"],posted:"1h ago",applicants:7,contact:"hasan@sau.edu.bd",phone:"01711-000002",urgent:false,rating:4.8,reviews:20},
+  {id:4,author:"Nadia (Student)",dept:"Biochemistry",avatar:"NA",type:"offer",category:"Lab/Field",title:"Gel Electrophoresis & Lab Help",desc:"Experienced in gel electrophoresis, PCR, and protein extraction. Happy to assist free or negotiable based on work.",pay:300,payType:"negotiable",duration:"Per session",tags:["Lab","Biochemistry","PCR"],posted:"2h ago",applicants:2,contact:"nadia@student.sau.edu",phone:"01800-000011",urgent:false,rating:4.6,reviews:5},
+  {id:5,author:"Dr. Sultana",dept:"Plant Pathology",avatar:"DS",type:"request",category:"Writing",title:"Literature Review on Fungal Diseases",desc:"2000-word review on fungal diseases in rice. APA format required. Background in plant pathology preferred.",pay:700,payType:"paid",duration:"4 days",tags:["Writing","Research","APA"],posted:"3h ago",applicants:1,contact:"sultana@sau.edu.bd",phone:"01711-000003",urgent:false,rating:5.0,reviews:7},
+  {id:6,author:"Karim (Student)",dept:"Soil Science",avatar:"KA",type:"offer",category:"Info/Guidance",title:"Free Guidance: Thesis Writing & Structure",desc:"MS student happy to guide juniors on thesis structure, citation, and literature review organization. Completely free of charge.",pay:0,payType:"free",duration:"1hr session",tags:["Thesis","Guidance","Free"],posted:"5h ago",applicants:4,contact:"karim@student.sau.edu",phone:"01800-000012",urgent:false,rating:4.5,reviews:3},
+  {id:7,author:"Prof. Begum",dept:"Genetics",avatar:"PB",type:"offer",category:"Info/Guidance",title:"Open Office Hours – Ask Me Anything",desc:"Available Sat–Mon 2–4 PM for academic questions, research guidance, or career advice. Students and teachers all welcome.",pay:0,payType:"free",duration:"2h/day",tags:["Guidance","Open Hours","Free"],posted:"1d ago",applicants:0,contact:"begum@sau.edu.bd",phone:"01711-000004",urgent:false,rating:4.9,reviews:31},
+];
+
+const INIT_REVIEWS=[
+  {id:1,postId:1,from:"Himel",avatar:"HI",rating:5,text:"Excellent work, paid on time via bKash. Highly recommended!",date:"2 days ago",payMethod:"bKash"},
+  {id:2,postId:3,from:"Rina",avatar:"RI",rating:4,text:"Good session, cash payment as agreed. Very punctual.",date:"1 week ago",payMethod:"Cash"},
+];
+const MSGS=[
+  {id:1,from:"Dr. Rahman",avatar:"DR",preview:"Can you start tomorrow morning?",time:"9:12 AM",unread:2,
+   history:[{from:"them",text:"Hello! I reviewed your application.",time:"9:00 AM"},{from:"them",text:"Can you start tomorrow morning?",time:"9:12 AM"}]},
+  {id:2,from:"Rahim",avatar:"RA",preview:"Your analysis results are ready.",time:"Yesterday",unread:0,
+   history:[{from:"them",text:"Your analysis results are ready.",time:"Yesterday"},{from:"me",text:"Thank you! Will review now.",time:"Yesterday"}]},
+];
+const CATS=["All","Design","Lab/Field","Data/Analysis","Writing","Field Work","Info/Guidance","Other"];
+const DAYS=["Sat","Sun","Mon","Tue","Wed","Thu","Fri"];
+const TIMES=["8AM","10AM","12PM","2PM","4PM","6PM","8PM"];
+
+/* ── MICRO COMPONENTS ── */
+function Av({initials,size=40,color=C.teal,onClick}){
+  return <div onClick={onClick} style={{width:size,height:size,borderRadius:"50%",flexShrink:0,background:`radial-gradient(circle at 30% 30%,${color}44,${color}11)`,border:`1.5px solid ${color}55`,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:size*0.33,color,cursor:onClick?"pointer":"default",letterSpacing:.5}}>{initials}</div>;
+}
+function Tag({label,color=C.teal}){
+  return <span style={{background:`${color}18`,color,border:`1px solid ${color}35`,borderRadius:20,padding:"2px 9px",fontSize:11,fontWeight:600,letterSpacing:.3,display:"inline-block"}}>{label}</span>;
+}
+function Btn({children,onClick,variant="primary",style={},disabled}){
+  const s={primary:{background:`linear-gradient(135deg,${C.teal},#008F7A)`,color:"#000",border:"none"},ghost:{background:C.tealDim,color:C.teal,border:`1px solid ${C.tealBorder}`},gold:{background:C.goldDim,color:C.gold,border:`1px solid ${C.goldBorder}`},subtle:{background:"#1A2333",color:C.sub,border:`1px solid ${C.border}`},danger:{background:C.redDim,color:C.red,border:`1px solid ${C.red}30`}};
+  return <button onClick={disabled?null:onClick} style={{...s[variant],padding:"10px 18px",borderRadius:10,fontWeight:700,fontSize:13,cursor:disabled?"not-allowed":"pointer",opacity:disabled?.5:1,transition:"all .18s",...style}}>{children}</button>;
+}
+function Inp({placeholder,value,onChange,type="text",style={}}){
+  return <input type={type} placeholder={placeholder} value={value} onChange={e=>onChange(e.target.value)} style={{width:"100%",padding:"12px 14px",boxSizing:"border-box",background:"#0D1520",border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontSize:14,outline:"none",...style}}/>;
+}
+function Stars({rating,setRating,size=20}){
+  return <div style={{display:"flex",gap:4}}>{[1,2,3,4,5].map(s=><span key={s} onClick={()=>setRating&&setRating(s)} style={{fontSize:size,cursor:setRating?"pointer":"default",color:s<=rating?C.gold:C.border,transition:"color .1s"}}>★</span>)}</div>;
+}
+function PayBadge({payType,pay}){
+  const m={paid:[C.green,`৳${pay}`],free:[C.teal,"FREE"],negotiable:[C.gold,"Negotiable"]};
+  const[color,label]=m[payType]||[C.sub,"—"];
+  return <Tag label={label} color={color}/>;
+}
+function Nav({active,setActive}){
+  const tabs=[{id:"home",icon:"⊞",label:"Home"},{id:"feed",icon:"◉",label:"Discover"},{id:"post",icon:"＋",label:"Post"},{id:"messages",icon:"✉",label:"Chat"},{id:"me",icon:"◎",label:"Me"}];
+  return <nav style={{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:430,background:"#08111C",borderTop:`1px solid ${C.border}`,display:"flex",zIndex:200}}>
+    {tabs.map(t=><button key={t.id} onClick={()=>setActive(t.id)} style={{flex:1,padding:"10px 0 13px",background:"none",border:"none",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:2,color:active===t.id?C.teal:C.muted,transition:"color .2s"}}>
+      {t.id==="post"
+        ?<div style={{width:40,height:40,borderRadius:14,background:`linear-gradient(135deg,${C.teal},#008F7A)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,color:"#000",marginBottom:2,boxShadow:`0 4px 16px ${C.teal}44`}}>＋</div>
+        :<><span style={{fontSize:19,lineHeight:1}}>{t.icon}</span><span style={{fontSize:9.5,fontWeight:700,letterSpacing:.5}}>{t.label}</span>{active===t.id&&<span style={{width:16,height:2,background:C.teal,borderRadius:2}}/>}</>}
+    </button>)}
+  </nav>;
+}
+
+/* ── POST CARD ── */
+function PostCard({post:p,onClick,action,actionLabel}){
+  const tc=p.type==="offer"?C.purple:C.teal;
+  return <div onClick={onClick} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:14,marginBottom:10,cursor:onClick?"pointer":"default",borderLeft:`3px solid ${tc}`}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:10}}>
+      <div style={{display:"flex",gap:10,flex:1}}>
+        <Av initials={p.avatar} size={38} color={tc}/>
+        <div style={{flex:1}}>
+          <div style={{fontSize:14,fontWeight:700,color:C.text,marginBottom:2,lineHeight:1.3}}>{p.title}</div>
+          <div style={{fontSize:11,color:C.sub}}>{p.author} · {p.dept}</div>
+        </div>
+      </div>
+      <div style={{textAlign:"right",flexShrink:0}}>
+        <PayBadge payType={p.payType} pay={p.pay}/>
+        <div style={{fontSize:11,color:C.muted,marginTop:4}}>{p.duration}</div>
+      </div>
+    </div>
+    <div style={{display:"flex",flexWrap:"wrap",gap:5,marginTop:9}}>
+      <Tag label={p.type==="offer"?"🙋 Offering":"📢 Requesting"} color={tc}/>
+      {p.urgent&&<Tag label="⚡ Urgent" color={C.red}/>}
+      {p.tags.slice(0,2).map(t=><Tag key={t} label={t} color={C.sub}/>)}
+    </div>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:9}}>
+      <span style={{fontSize:11,color:C.muted}}>{p.applicants} interested · {p.posted}</span>
+      <div style={{display:"flex",alignItems:"center",gap:5}}><Stars rating={Math.round(p.rating)} size={12}/><span style={{fontSize:11,color:C.gold}}>{p.rating}</span></div>
+    </div>
+    {action&&<button onClick={e=>{e.stopPropagation();action();}} style={{width:"100%",marginTop:10,padding:"10px 0",background:`linear-gradient(135deg,${C.teal},#008F7A)`,border:"none",borderRadius:10,color:"#000",fontWeight:700,fontSize:13,cursor:"pointer"}}>{actionLabel}</button>}
+  </div>;
+}
+
+/* ── MODALS ── */
+function ApplyModal({post:p,onApply,onClose}){
+  const[payChoice,setPayChoice]=useState(p.payType==="free"?"free":"paid");
+  const[msg,setMsg]=useState("");
+  const opts=p.payType==="negotiable"?[{v:"paid",label:`Pay ৳${p.pay}`},{v:"free",label:"Request Free"}]:p.payType==="free"?[{v:"free",label:"Accept Free"}]:[{v:"paid",label:`Pay ৳${p.pay}`}];
+  return <div style={{position:"fixed",inset:0,background:"#000000CC",zIndex:500,display:"flex",alignItems:"flex-end"}} onClick={onClose}>
+    <div onClick={e=>e.stopPropagation()} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:"20px 20px 0 0",padding:"24px 20px 36px",width:"100%",maxWidth:430}}>
+      <div style={{fontFamily:FD,fontSize:18,fontWeight:700,color:C.text,marginBottom:4}}>{p.title}</div>
+      <div style={{fontSize:12,color:C.sub,marginBottom:16}}>{p.author} · {p.dept}</div>
+      <div style={{fontSize:11,fontWeight:700,color:C.muted,letterSpacing:.8,marginBottom:8}}>PAYMENT ARRANGEMENT</div>
+      <div style={{display:"flex",gap:8,marginBottom:12}}>
+        {opts.map(o=><button key={o.v} onClick={()=>setPayChoice(o.v)} style={{flex:1,padding:"10px 0",borderRadius:10,cursor:"pointer",background:payChoice===o.v?`${C.teal}22`:"#0D1520",border:`1.5px solid ${payChoice===o.v?C.teal:C.border}`,color:payChoice===o.v?C.teal:C.sub,fontWeight:700,fontSize:13}}>{o.label}</button>)}
+      </div>
+      <div style={{background:`${C.gold}12`,border:`1px solid ${C.goldBorder}`,borderRadius:10,padding:"10px 12px",marginBottom:12,fontSize:12,color:C.gold,lineHeight:1.6}}>⚠️ <b>Anti-fraud:</b> Payment agreed upfront. Work must be completed before full payment. Both parties can review. Disputes raised via Messages.</div>
+      <textarea placeholder="Introduce yourself, your experience, availability..." value={msg} onChange={e=>setMsg(e.target.value)} style={{width:"100%",minHeight:80,padding:"12px 14px",boxSizing:"border-box",background:"#0D1520",border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontSize:13,outline:"none",resize:"none",marginBottom:14}}/>
+      <Btn style={{width:"100%",padding:"13px 0",fontSize:14}} onClick={()=>onApply(p,payChoice,msg)}>Confirm Interest →</Btn>
+    </div>
+  </div>;
+}
+function ReviewModal({postId,onClose,onSubmit}){
+  const[rating,setRating]=useState(0);
+  const[text,setText]=useState("");
+  const[method,setMethod]=useState("bKash");
+  const methods=["bKash","Nagad","Bank","Cash","Free/Volunteer"];
+  return <div style={{position:"fixed",inset:0,background:"#000000CC",zIndex:500,display:"flex",alignItems:"flex-end"}} onClick={onClose}>
+    <div onClick={e=>e.stopPropagation()} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:"20px 20px 0 0",padding:"24px 20px 36px",width:"100%",maxWidth:430}}>
+      <div style={{fontFamily:FD,fontSize:18,fontWeight:700,color:C.text,marginBottom:16}}>Leave a Review</div>
+      <div style={{fontSize:11,fontWeight:700,color:C.muted,letterSpacing:.8,marginBottom:8}}>YOUR RATING</div>
+      <div style={{marginBottom:14}}><Stars rating={rating} setRating={setRating} size={32}/></div>
+      <div style={{fontSize:11,fontWeight:700,color:C.muted,letterSpacing:.8,marginBottom:8}}>PAYMENT METHOD USED</div>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:14}}>
+        {methods.map(m=><button key={m} onClick={()=>setMethod(m)} style={{padding:"6px 12px",borderRadius:20,cursor:"pointer",background:method===m?C.goldDim:"#0D1520",border:`1px solid ${method===m?C.gold:C.border}`,color:method===m?C.gold:C.sub,fontWeight:600,fontSize:12}}>{m}</button>)}
+      </div>
+      <textarea placeholder="Share your experience honestly — it helps the community..." value={text} onChange={e=>setText(e.target.value)} style={{width:"100%",minHeight:90,padding:"12px 14px",boxSizing:"border-box",background:"#0D1520",border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontSize:13,outline:"none",resize:"none",marginBottom:14}}/>
+      <Btn disabled={rating===0||!text.trim()} style={{width:"100%",padding:"13px 0"}} onClick={()=>onSubmit({postId,from:"You",avatar:"YO",rating,text,payMethod:method,date:"just now"})}>Submit Review</Btn>
+    </div>
+  </div>;
+}
+
+/* ── SCREENS ── */
+function Login({onLogin}){
+  const[form,setForm]=useState({name:"",dept:"",id:"",role:"student",phone:"",email:""});
+  const set=k=>v=>setForm(f=>({...f,[k]:v}));
+  return <div style={{minHeight:"100vh",background:C.bg,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"40px 24px"}}>
+    <div style={{textAlign:"center",marginBottom:32}}>
+      <div style={{width:70,height:70,borderRadius:22,margin:"0 auto 14px",background:`radial-gradient(circle at 30% 30%,${C.teal}44,${C.teal}11)`,border:`1.5px solid ${C.tealBorder}`,fontSize:34,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:`0 0 40px ${C.teal}22`}}>🎓</div>
+      <div style={{fontFamily:FD,fontSize:28,fontWeight:800,color:C.text,letterSpacing:-.5}}>CampusAssist</div>
+      <div style={{fontSize:13,color:C.sub,marginTop:4}}>Help & be helped · SAU Campus</div>
+    </div>
+    <div style={{width:"100%",maxWidth:360,display:"flex",flexDirection:"column",gap:11}}>
+      <div style={{display:"flex",background:"#0D1520",border:`1px solid ${C.border}`,borderRadius:12,padding:4,gap:4}}>
+        {[{v:"student",l:"👨‍🎓 Student"},{v:"teacher",l:"👨‍🏫 Teacher"},{v:"staff",l:"🏛 Staff"}].map(r=><button key={r.v} onClick={()=>set("role")(r.v)} style={{flex:1,padding:"9px 4px",borderRadius:9,background:form.role===r.v?C.teal:"none",color:form.role===r.v?"#000":C.sub,border:"none",fontWeight:700,fontSize:12,cursor:"pointer"}}>{r.l}</button>)}
+      </div>
+      <Inp placeholder="Full Name" value={form.name} onChange={set("name")}/>
+      <Inp placeholder="Department (e.g. Genetics)" value={form.dept} onChange={set("dept")}/>
+      <Inp placeholder="Student / Employee ID" value={form.id} onChange={set("id")}/>
+      <Inp placeholder="Email" value={form.email} onChange={set("email")} type="email"/>
+      <Inp placeholder="Phone (e.g. 01700-000000)" value={form.phone} onChange={set("phone")}/>
+      <button onClick={()=>onLogin({...form,name:form.name||"Himel",dept:form.dept||"Genetics"})} style={{width:"100%",padding:"14px 0",background:`linear-gradient(135deg,${C.teal},#008F7A)`,border:"none",borderRadius:12,color:"#000",fontWeight:700,fontSize:15,cursor:"pointer",boxShadow:`0 6px 24px ${C.teal}33`,marginTop:4}}>Enter Campus →</button>
+    </div>
+    <div style={{marginTop:20,fontSize:11,color:C.muted,textAlign:"center"}}>Sher-e-Bangla Agricultural University · Internal Platform</div>
+  </div>;
+}
+
+function Home({user,posts,setScreen,myApps}){
+  const earned=myApps.filter(a=>a.payType==="paid").reduce((s,a)=>s+(a.pay||0),0);
+  const stats=[{l:"Applied",v:myApps.length,c:C.teal},{l:"Completed",v:2,c:C.green},{l:"Earned ৳",v:earned,c:C.gold},{l:"Rating",v:"4.8★",c:C.purple}];
+  return <div style={{paddingBottom:80}}>
+    <div style={{padding:"28px 18px 20px",background:`linear-gradient(160deg,#0A1628,${C.bg})`,borderBottom:`1px solid ${C.border}`}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
+        <div>
+          <div style={{fontSize:12,color:C.sub,marginBottom:2,fontWeight:600,letterSpacing:.5}}>GOOD MORNING</div>
+          <div style={{fontFamily:FD,fontSize:24,fontWeight:800,color:C.text,letterSpacing:-.3}}>{user.name} 👋</div>
+          <div style={{fontSize:12,color:C.sub,marginTop:3}}>{user.dept} · {user.role.charAt(0).toUpperCase()+user.role.slice(1)}</div>
+        </div>
+        <Av initials={user.name.slice(0,2).toUpperCase()} size={50} onClick={()=>setScreen("me")}/>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8}}>
+        {stats.map(s=><div key={s.l} style={{background:`${s.c}12`,border:`1px solid ${s.c}28`,borderRadius:12,padding:"10px 6px",textAlign:"center"}}>
+          <div style={{fontSize:17,fontWeight:800,color:s.c}}>{s.v}</div>
+          <div style={{fontSize:9.5,color:C.muted,marginTop:2,fontWeight:600,letterSpacing:.4}}>{s.l}</div>
+        </div>)}
+      </div>
+    </div>
+    <div style={{padding:"18px 16px"}}>
+      <div style={{fontSize:11,fontWeight:700,color:C.muted,letterSpacing:1.2,textTransform:"uppercase",marginBottom:12}}>Quick Actions</div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:24}}>
+        {[{icon:"🔍",label:"Find Help",color:C.teal,s:"feed"},{icon:"🙋",label:"Offer Help",color:C.purple,s:"post"},{icon:"📅",label:"My Schedule",color:C.gold,s:"schedule"},{icon:"✉️",label:"Messages",color:C.blue,s:"messages"}].map(a=><button key={a.label} onClick={()=>setScreen(a.s)} style={{background:`${a.color}12`,border:`1px solid ${a.color}28`,borderRadius:14,padding:"15px 14px",cursor:"pointer",display:"flex",alignItems:"center",gap:10}}>
+          <span style={{fontSize:22}}>{a.icon}</span>
+          <span style={{fontSize:13,fontWeight:700,color:a.color}}>{a.label}</span>
+        </button>)}
+      </div>
+      <div style={{fontSize:11,fontWeight:700,color:C.muted,letterSpacing:1.2,textTransform:"uppercase",marginBottom:12}}>Recent on Campus</div>
+      {posts.slice(0,3).map(p=><PostCard key={p.id} post={p} onClick={()=>setScreen("feed")}/>)}
+    </div>
+  </div>;
+}
+
+function Feed({posts,setPosts,user,myApps,setMyApps}){
+  const[search,setSearch]=useState("");
+  const[cat,setCat]=useState("All");
+  const[payF,setPayF]=useState("All");
+  const[typeF,setTypeF]=useState("All");
+  const[sel,setSel]=useState(null);
+  const[applyM,setApplyM]=useState(null);
+  const[showRev,setShowRev]=useState(false);
+  const[reviews,setReviews]=useState(INIT_REVIEWS);
+
+  const isApplied=id=>myApps.some(a=>a.id===id);
+  const doApply=(post,payChoice,msg)=>{
+    setMyApps(prev=>[...prev,{...post,appPayType:payChoice,appMessage:msg,appliedAt:"just now"}]);
+    setPosts(prev=>prev.map(p=>p.id===post.id?{...p,applicants:p.applicants+1}:p));
+    setApplyM(null); setSel(null);
+  };
+
+  const filtered=posts.filter(p=>{
+    const q=search.toLowerCase();
+    const ms=!q||[p.title,p.desc,...p.tags,p.author,p.dept].some(x=>x.toLowerCase().includes(q));
+    const mc=cat==="All"||p.category===cat;
+    const mp=payF==="All"||p.payType===payF.toLowerCase();
+    const mt=typeF==="All"||(typeF==="Requests"?p.type==="request":p.type==="offer");
+    return ms&&mc&&mp&&mt;
+  });
+
+  if(sel){
+    const p=posts.find(x=>x.id===sel);
+    const pr=reviews.filter(r=>r.postId===p.id);
+    const tc=p.type==="offer"?C.purple:C.teal;
+    return <div style={{paddingBottom:90}}>
+      <div style={{padding:"14px 16px 0"}}><Btn variant="subtle" onClick={()=>setSel(null)}>← Back</Btn></div>
+      <div style={{padding:"14px 16px"}}>
+        <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,padding:18,marginBottom:12,borderLeft:`4px solid ${tc}`}}>
+          <div style={{display:"flex",gap:12,marginBottom:14}}>
+            <Av initials={p.avatar} size={52} color={tc}/>
+            <div>
+              <div style={{fontFamily:FD,fontSize:17,fontWeight:700,color:C.text,lineHeight:1.3}}>{p.title}</div>
+              <div style={{fontSize:12,color:C.sub,marginTop:3}}>{p.author} · {p.dept}</div>
+              <div style={{display:"flex",gap:6,marginTop:6,flexWrap:"wrap"}}>
+                <Tag label={p.type==="offer"?"🙋 Offering":"📢 Requesting"} color={tc}/>
+                {p.urgent&&<Tag label="⚡ Urgent" color={C.red}/>}
+              </div>
+            </div>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:14}}>
+            {[[`💰`,p.payType==="free"?"FREE":p.payType==="negotiable"?"Negotiate":`৳${p.pay}`,p.payType==="free"?C.teal:C.green],["⏱",p.duration,C.blue],["👥",`${p.applicants} applied`,C.gold]].map(([ic,val,col])=><div key={val} style={{background:`${col}12`,border:`1px solid ${col}25`,borderRadius:10,padding:"10px 8px",textAlign:"center"}}>
+              <div style={{fontSize:14,marginBottom:2}}>{ic}</div>
+              <div style={{fontSize:12,fontWeight:700,color:col}}>{val}</div>
+            </div>)}
+          </div>
+          <div style={{fontSize:13,color:C.sub,lineHeight:1.7,marginBottom:12}}>{p.desc}</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:12}}>{p.tags.map(t=><Tag key={t} label={t} color={C.purple}/>)}</div>
+          <div style={{background:"#0A1520",border:`1px solid ${C.border}`,borderRadius:12,padding:12,marginBottom:14}}>
+            <div style={{fontSize:11,fontWeight:700,color:C.muted,marginBottom:8,letterSpacing:.8}}>CONTACT INFO</div>
+            <div style={{fontSize:13,color:C.text,marginBottom:4}}>📧 {p.contact}</div>
+            <div style={{fontSize:13,color:C.text}}>📞 {p.phone}</div>
+          </div>
+          {isApplied(p.id)
+            ?<div style={{textAlign:"center",padding:"12px",background:`${C.green}15`,border:`1px solid ${C.green}30`,borderRadius:12,color:C.green,fontWeight:700,fontSize:14}}>✓ You've expressed interest</div>
+            :<Btn style={{width:"100%",padding:"13px 0",fontSize:14}} onClick={()=>setApplyM(p)}>{p.type==="offer"?"Request This Help →":"Express Interest →"}</Btn>}
+        </div>
+        <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:16}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+            <div style={{fontSize:13,fontWeight:700,color:C.sub,letterSpacing:.8,textTransform:"uppercase"}}>Reviews & Ratings</div>
+            <Btn variant="ghost" style={{padding:"6px 12px",fontSize:12}} onClick={()=>setShowRev(p.id)}>+ Add Review</Btn>
+          </div>
+          {pr.length===0&&<div style={{fontSize:13,color:C.muted,textAlign:"center",padding:"12px 0"}}>No reviews yet. Be the first!</div>}
+          {pr.map(r=><div key={r.id} style={{borderTop:`1px solid ${C.border}`,paddingTop:12,marginTop:12}}>
+            <div style={{display:"flex",gap:10,marginBottom:6}}>
+              <Av initials={r.avatar} size={32} color={C.purple}/>
+              <div><div style={{fontSize:13,fontWeight:700,color:C.text}}>{r.from}</div><Stars rating={r.rating} size={13}/></div>
+              <div style={{marginLeft:"auto",textAlign:"right"}}><Tag label={`💳 ${r.payMethod}`} color={C.gold}/><div style={{fontSize:11,color:C.muted,marginTop:3}}>{r.date}</div></div>
+            </div>
+            <div style={{fontSize:13,color:C.sub,lineHeight:1.6}}>{r.text}</div>
+          </div>)}
+        </div>
+      </div>
+      {applyM&&<ApplyModal post={applyM} onApply={doApply} onClose={()=>setApplyM(null)}/>}
+      {showRev&&<ReviewModal postId={showRev} onClose={()=>setShowRev(null)} onSubmit={rev=>{setReviews(prev=>[...prev,{...rev,id:Date.now()}]);setShowRev(null);}}/>}
+    </div>;
+  }
+
+  return <div style={{paddingBottom:90}}>
+    <div style={{padding:"18px 16px 12px",borderBottom:`1px solid ${C.border}`,position:"sticky",top:0,background:C.bg,zIndex:10}}>
+      <div style={{fontFamily:FD,fontSize:20,fontWeight:700,color:C.text,marginBottom:12}}>Discover</div>
+      <div style={{position:"relative",marginBottom:10}}>
+        <span style={{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",fontSize:16,color:C.muted}}>🔍</span>
+        <input placeholder="Search by keyword, tag, name, dept..." value={search} onChange={e=>setSearch(e.target.value)} style={{width:"100%",padding:"11px 14px 11px 36px",boxSizing:"border-box",background:"#0D1520",border:`1px solid ${C.border}`,borderRadius:12,color:C.text,fontSize:13,outline:"none"}}/>
+      </div>
+      <div style={{display:"flex",gap:6,marginBottom:8,overflowX:"auto",paddingBottom:2}}>
+        {["All","Requests","Offers"].map(t=><button key={t} onClick={()=>setTypeF(t)} style={{padding:"6px 14px",borderRadius:20,border:`1px solid ${typeF===t?C.teal:C.border}`,background:typeF===t?`${C.teal}18`:"none",color:typeF===t?C.teal:C.sub,fontWeight:700,fontSize:12,whiteSpace:"nowrap",flexShrink:0,cursor:"pointer"}}>{t}</button>)}
+        {["All","Paid","Free","Negotiable"].map(t=><button key={t} onClick={()=>setPayF(t)} style={{padding:"6px 14px",borderRadius:20,border:`1px solid ${payF===t?C.gold:C.border}`,background:payF===t?C.goldDim:"none",color:payF===t?C.gold:C.sub,fontWeight:700,fontSize:12,whiteSpace:"nowrap",flexShrink:0,cursor:"pointer"}}>{t}</button>)}
+      </div>
+      <div style={{display:"flex",gap:6,overflowX:"auto",paddingBottom:2}}>
+        {CATS.map(c=><button key={c} onClick={()=>setCat(c)} style={{padding:"5px 12px",borderRadius:20,border:`1px solid ${cat===c?C.purple:C.border}`,background:cat===c?C.purpleDim:"none",color:cat===c?C.purple:C.muted,fontWeight:600,fontSize:11,whiteSpace:"nowrap",flexShrink:0,cursor:"pointer"}}>{c}</button>)}
+      </div>
+    </div>
+    <div style={{padding:"12px 16px"}}>
+      <div style={{fontSize:12,color:C.muted,marginBottom:10,fontWeight:600}}>{filtered.length} result{filtered.length!==1?"s":""}</div>
+      {filtered.length===0&&<div style={{textAlign:"center",padding:"40px 0",color:C.muted}}>No posts found. Try a different search.</div>}
+      {filtered.map(p=><PostCard key={p.id} post={p} onClick={()=>setSel(p.id)} action={!isApplied(p.id)?()=>setApplyM(p):null} actionLabel={p.type==="offer"?"Request Help":"Express Interest"}/>)}
+    </div>
+    {applyM&&<ApplyModal post={applyM} onApply={doApply} onClose={()=>setApplyM(null)}/>}
+  </div>;
+}
+
+function PostCreate({user,setPosts}){
+  const[form,setForm]=useState({type:"request",title:"",category:"Lab/Field",payType:"paid",pay:"",duration:"",desc:"",tags:"",urgent:false});
+  const[done,setDone]=useState(false);
+  const set=k=>v=>setForm(f=>({...f,[k]:v}));
+  const submit=()=>{
+    if(!form.title.trim())return;
+    setPosts(prev=>[{id:Date.now(),author:user.name,dept:user.dept,avatar:user.name.slice(0,2).toUpperCase(),type:form.type,category:form.category,title:form.title,desc:form.desc,pay:parseInt(form.pay)||0,payType:form.payType,duration:form.duration||"Flexible",tags:form.tags.split(",").map(t=>t.trim()).filter(Boolean),posted:"just now",applicants:0,contact:user.email||"—",phone:user.phone||"—",urgent:form.urgent,rating:0,reviews:0},...prev]);
+    setDone(true);
+  };
+  if(done)return <div style={{padding:"80px 24px",textAlign:"center",paddingBottom:90}}>
+    <div style={{fontSize:60,marginBottom:16}}>✅</div>
+    <div style={{fontFamily:FD,fontSize:24,fontWeight:700,color:C.text,marginBottom:8}}>Posted!</div>
+    <div style={{fontSize:14,color:C.sub,marginBottom:28,lineHeight:1.6}}>Your post is live. Campus members can now find and respond to it.</div>
+    <Btn variant="ghost" onClick={()=>{setDone(false);setForm({type:"request",title:"",category:"Lab/Field",payType:"paid",pay:"",duration:"",desc:"",tags:"",urgent:false});}}>Post Another</Btn>
+  </div>;
+  return <div style={{paddingBottom:90}}>
+    <div style={{padding:"20px 16px 14px",borderBottom:`1px solid ${C.border}`}}>
+      <div style={{fontFamily:FD,fontSize:20,fontWeight:700,color:C.text}}>Create a Post</div>
+      <div style={{fontSize:13,color:C.sub,marginTop:3}}>Ask for help or offer your assistance — anyone can do either</div>
+    </div>
+    <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:12}}>
+      <div>
+        <div style={{fontSize:11,color:C.muted,fontWeight:700,letterSpacing:.8,marginBottom:8}}>I AM...</div>
+        <div style={{display:"flex",gap:8}}>
+          {[{v:"request",l:"📢 Requesting Help"},{v:"offer",l:"🙋 Offering Help"}].map(o=><button key={o.v} onClick={()=>set("type")(o.v)} style={{flex:1,padding:"11px 8px",borderRadius:10,cursor:"pointer",background:form.type===o.v?`${C.teal}18`:"#0D1520",border:`1.5px solid ${form.type===o.v?C.teal:C.border}`,color:form.type===o.v?C.teal:C.sub,fontWeight:700,fontSize:13}}>{o.l}</button>)}
+        </div>
+      </div>
+      <Inp placeholder="Title (e.g. Need help with SPSS analysis)" value={form.title} onChange={set("title")}/>
+      <select value={form.category} onChange={e=>set("category")(e.target.value)} style={{width:"100%",padding:"12px 14px",background:"#0D1520",border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontSize:14,outline:"none"}}>
+        {CATS.slice(1).map(c=><option key={c} value={c}>{c}</option>)}
+      </select>
+      <div>
+        <div style={{fontSize:11,color:C.muted,fontWeight:700,letterSpacing:.8,marginBottom:8}}>PAYMENT TYPE</div>
+        <div style={{display:"flex",gap:6,marginBottom:8}}>
+          {[{v:"paid",l:"Paid"},{v:"free",l:"Free / Volunteer"},{v:"negotiable",l:"Negotiable"}].map(o=><button key={o.v} onClick={()=>set("payType")(o.v)} style={{flex:1,padding:"8px 4px",borderRadius:10,cursor:"pointer",fontSize:11,background:form.payType===o.v?`${C.gold}18`:"#0D1520",border:`1px solid ${form.payType===o.v?C.gold:C.border}`,color:form.payType===o.v?C.gold:C.sub,fontWeight:700}}>{o.l}</button>)}
+        </div>
+        {form.payType!=="free"&&<Inp placeholder="Amount in ৳ (e.g. 500)" value={form.pay} onChange={set("pay")} type="number"/>}
+      </div>
+      {form.payType!=="free"&&<div style={{background:`${C.blue}10`,border:`1px solid ${C.blue}25`,borderRadius:10,padding:"10px 12px",fontSize:12,color:C.blue,lineHeight:1.6}}>💳 Accepted: <b>bKash · Nagad · Bank Transfer · Cash</b><br/>Never pay before work is delivered.</div>}
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+        <Inp placeholder="Duration (e.g. 2 days)" value={form.duration} onChange={set("duration")}/>
+        <Inp placeholder="Tags, comma separated" value={form.tags} onChange={set("tags")}/>
+      </div>
+      <textarea placeholder="Describe what you need or what you can offer in detail..." value={form.desc} onChange={e=>set("desc")(e.target.value)} style={{width:"100%",minHeight:110,padding:"12px 14px",boxSizing:"border-box",background:"#0D1520",border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontSize:14,outline:"none",resize:"none"}}/>
+      <label style={{display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}>
+        <input type="checkbox" checked={form.urgent} onChange={e=>set("urgent")(e.target.checked)} style={{width:16,height:16,accentColor:C.red}}/>
+        <span style={{fontSize:13,color:C.sub}}>⚡ Mark as Urgent</span>
+      </label>
+      <button onClick={submit} style={{width:"100%",padding:"14px 0",background:`linear-gradient(135deg,${C.teal},#008F7A)`,border:"none",borderRadius:12,color:"#000",fontWeight:700,fontSize:15,cursor:"pointer",boxShadow:`0 6px 24px ${C.teal}33`,marginTop:4}}>Publish Post →</button>
+    </div>
+  </div>;
+}
+
+function Messages(){
+  const[threads,setThreads]=useState(MSGS);
+  const[active,setActive]=useState(null);
+  const[input,setInput]=useState("");
+  const send=()=>{
+    if(!input.trim())return;
+    setThreads(prev=>prev.map(t=>t.id===active?{...t,preview:input,unread:0,history:[...t.history,{from:"me",text:input,time:"now"}]}:t));
+    setInput("");
+  };
+  if(active){
+    const t=threads.find(x=>x.id===active);
+    return <div style={{display:"flex",flexDirection:"column",height:"calc(100vh - 60px)"}}>
+      <div style={{padding:"14px 16px",borderBottom:`1px solid ${C.border}`,display:"flex",alignItems:"center",gap:12,background:C.surface}}>
+        <button onClick={()=>setActive(null)} style={{background:"none",border:"none",color:C.teal,cursor:"pointer",fontSize:20}}>←</button>
+        <Av initials={t.avatar} size={38}/>
+        <div><div style={{fontSize:14,fontWeight:700,color:C.text}}>{t.from}</div><div style={{fontSize:11,color:C.green}}>● Online</div></div>
+        <div style={{marginLeft:"auto",display:"flex",gap:8}}>
+          <Btn variant="ghost" style={{padding:"6px 11px",fontSize:15}}>📞</Btn>
+          <Btn variant="ghost" style={{padding:"6px 11px",fontSize:15}}>📹</Btn>
+        </div>
+      </div>
+      <div style={{flex:1,overflowY:"auto",padding:"14px 16px",display:"flex",flexDirection:"column",gap:10}}>
+        {t.history.map((m,i)=><div key={i} style={{display:"flex",justifyContent:m.from==="me"?"flex-end":"flex-start"}}>
+          <div style={{maxWidth:"78%",padding:"10px 14px",borderRadius:m.from==="me"?"16px 16px 4px 16px":"16px 16px 16px 4px",background:m.from==="me"?`linear-gradient(135deg,${C.teal},#008F7A)`:C.card,color:m.from==="me"?"#000":C.text,fontSize:14,fontWeight:m.from==="me"?600:400}}>
+            {m.text}<div style={{fontSize:10,color:m.from==="me"?"#00000055":C.muted,marginTop:4,textAlign:"right"}}>{m.time}</div>
+          </div>
+        </div>)}
+      </div>
+      <div style={{padding:"10px 14px 16px",borderTop:`1px solid ${C.border}`,display:"flex",gap:8,background:C.surface}}>
+        <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} placeholder="Type a message..." style={{flex:1,padding:"11px 16px",background:"#0D1520",border:`1px solid ${C.border}`,borderRadius:24,color:C.text,fontSize:14,outline:"none"}}/>
+        <button onClick={send} style={{width:44,height:44,borderRadius:"50%",background:`linear-gradient(135deg,${C.teal},#008F7A)`,border:"none",cursor:"pointer",fontSize:18,color:"#000"}}>→</button>
+      </div>
+    </div>;
+  }
+  return <div style={{paddingBottom:80}}>
+    <div style={{padding:"20px 16px 14px",borderBottom:`1px solid ${C.border}`}}><div style={{fontFamily:FD,fontSize:20,fontWeight:700,color:C.text}}>Messages</div></div>
+    <div style={{padding:"8px 16px"}}>
+      {threads.map(t=><div key={t.id} onClick={()=>{setActive(t.id);setThreads(prev=>prev.map(x=>x.id===t.id?{...x,unread:0}:x));}} style={{display:"flex",alignItems:"center",gap:12,padding:"14px 0",borderBottom:`1px solid ${C.border}`,cursor:"pointer"}}>
+        <div style={{position:"relative"}}>
+          <Av initials={t.avatar} size={48}/>
+          {t.unread>0&&<span style={{position:"absolute",top:-2,right:-2,background:C.red,color:"#fff",fontSize:10,fontWeight:800,width:18,height:18,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center"}}>{t.unread}</span>}
+        </div>
+        <div style={{flex:1}}>
+          <div style={{display:"flex",justifyContent:"space-between"}}><span style={{fontSize:14,fontWeight:700,color:C.text}}>{t.from}</span><span style={{fontSize:11,color:C.muted}}>{t.time}</span></div>
+          <div style={{fontSize:13,color:C.sub,marginTop:2}}>{t.preview}</div>
+        </div>
+      </div>)}
+    </div>
+  </div>;
+}
+
+function Schedule(){
+  const[avail,setAvail]=useState({"Sat-8AM":true,"Sat-10AM":true,"Mon-10AM":true,"Mon-12PM":true,"Wed-2PM":true});
+  const toggle=k=>setAvail(prev=>({...prev,[k]:!prev[k]}));
+  const count=Object.values(avail).filter(Boolean).length;
+  return <div style={{paddingBottom:90}}>
+    <div style={{padding:"20px 16px 14px",borderBottom:`1px solid ${C.border}`}}>
+      <div style={{fontFamily:FD,fontSize:20,fontWeight:700,color:C.text}}>My Availability</div>
+      <div style={{fontSize:13,color:C.sub,marginTop:3}}>Tap slots to toggle · {count} open slots visible to others</div>
+    </div>
+    <div style={{padding:"16px"}}>
+      <div style={{background:`${C.teal}10`,border:`1px solid ${C.tealBorder}`,borderRadius:12,padding:"12px 14px",marginBottom:16,fontSize:13,color:C.teal,lineHeight:1.6}}>💡 Your open slots are visible to anyone on the platform. They can contact you during those times for help.</div>
+      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:14,overflowX:"auto"}}>
+        <table style={{width:"100%",borderCollapse:"separate",borderSpacing:3}}>
+          <thead><tr>
+            <th style={{fontSize:10,color:C.muted,textAlign:"left",paddingBottom:8,fontWeight:700,width:36}}>TIME</th>
+            {DAYS.map(d=><th key={d} style={{fontSize:10,color:C.muted,textAlign:"center",paddingBottom:8,fontWeight:700}}>{d}</th>)}
+          </tr></thead>
+          <tbody>{TIMES.map(t=><tr key={t}>
+            <td style={{fontSize:9.5,color:C.muted,paddingRight:6,whiteSpace:"nowrap",fontWeight:600}}>{t}</td>
+            {DAYS.map(d=>{const k=`${d}-${t}`;const on=avail[k];return <td key={d} onClick={()=>toggle(k)} style={{width:34,height:28,borderRadius:7,cursor:"pointer",textAlign:"center",background:on?`${C.teal}25`:"#0D1520",border:`1px solid ${on?C.teal:C.border}`,fontSize:13,transition:"all .12s",color:on?C.teal:C.muted}}>{on?"✓":""}</td>;})}
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>;
+}
+
+function Me({user,setUser,myApps,posts}){
+  const[editC,setEditC]=useState(false);
+  const[cf,setCf]=useState({email:user.email||"",phone:user.phone||"",dept:user.dept||""});
+  const[showRev,setShowRev]=useState(null);
+  const myPosts=posts.filter(p=>p.author===user.name);
+  const earned=myApps.filter(a=>a.payType==="paid").reduce((s,a)=>s+(a.pay||0),0);
+  const save=()=>{setUser(prev=>({...prev,...cf}));setEditC(false);};
+  return <div style={{paddingBottom:90}}>
+    <div style={{padding:"28px 18px 20px",background:`linear-gradient(160deg,#0A1628,${C.bg})`,borderBottom:`1px solid ${C.border}`,textAlign:"center"}}>
+      <Av initials={user.name.slice(0,2).toUpperCase()} size={76} color={C.teal}/>
+      <div style={{fontFamily:FD,fontSize:22,fontWeight:800,color:C.text,marginTop:12}}>{user.name}</div>
+      <div style={{fontSize:13,color:C.sub,marginTop:2}}>{user.dept} · {user.role.charAt(0).toUpperCase()+user.role.slice(1)}</div>
+      <div style={{display:"flex",justifyContent:"center",gap:8,marginTop:10,flexWrap:"wrap"}}>
+        <Tag label="⭐ 4.8 Rating" color={C.gold}/>
+        <Tag label={`${myApps.length} Applied`} color={C.teal}/>
+        <Tag label={`৳${earned} Earned`} color={C.green}/>
+        <Tag label={`${myPosts.length} Posts`} color={C.purple}/>
+      </div>
+    </div>
+    <div style={{padding:"16px"}}>
+      {/* Contact */}
+      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:14}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+          <div style={{fontSize:11,fontWeight:700,color:C.muted,letterSpacing:.8,textTransform:"uppercase"}}>Contact Details</div>
+          <Btn variant="ghost" style={{padding:"5px 12px",fontSize:11}} onClick={()=>setEditC(!editC)}>{editC?"Cancel":"Edit"}</Btn>
+        </div>
+        {editC?<div style={{display:"flex",flexDirection:"column",gap:10}}>
+          <Inp placeholder="Email" value={cf.email} onChange={v=>setCf(f=>({...f,email:v}))}/>
+          <Inp placeholder="Phone" value={cf.phone} onChange={v=>setCf(f=>({...f,phone:v}))}/>
+          <Inp placeholder="Department" value={cf.dept} onChange={v=>setCf(f=>({...f,dept:v}))}/>
+          <Btn style={{width:"100%",padding:"11px 0"}} onClick={save}>Save Changes</Btn>
+        </div>:<div style={{display:"flex",flexDirection:"column",gap:8}}>
+          <div style={{fontSize:13,color:C.text}}>📧 {user.email||"Not set"}</div>
+          <div style={{fontSize:13,color:C.text}}>📞 {user.phone||"Not set"}</div>
+          <div style={{fontSize:13,color:C.text}}>🏛 {user.dept}</div>
+          <div style={{fontSize:13,color:C.text}}>🪪 ID: {user.id||"Not set"}</div>
+        </div>}
+      </div>
+      {/* Skills */}
+      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:14}}>
+        <div style={{fontSize:11,fontWeight:700,color:C.muted,letterSpacing:.8,textTransform:"uppercase",marginBottom:10}}>Skills & Expertise</div>
+        <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+          {["Genetics","Statistics","SPSS","R","Lab Work","Data Entry","PowerPoint","Field Survey","Literature Review","Thesis Writing"].map(s=><Tag key={s} label={s} color={C.purple}/>)}
+        </div>
+      </div>
+      {/* My Applications */}
+      {myApps.length>0&&<div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:14}}>
+        <div style={{fontSize:11,fontWeight:700,color:C.muted,letterSpacing:.8,textTransform:"uppercase",marginBottom:12}}>My Applications</div>
+        {myApps.map((a,i)=><div key={i} style={{borderTop:i>0?`1px solid ${C.border}`:"none",paddingTop:i>0?12:0,marginTop:i>0?12:0}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+            <div><div style={{fontSize:13,fontWeight:700,color:C.text}}>{a.title}</div><div style={{fontSize:12,color:C.sub,marginTop:2}}>{a.author} · {a.appliedAt}</div></div>
+            <div style={{display:"flex",gap:6,flexDirection:"column",alignItems:"flex-end"}}>
+              <Tag label={a.appPayType==="free"?"FREE":`৳${a.pay}`} color={a.appPayType==="free"?C.teal:C.green}/>
+              <Btn variant="ghost" style={{padding:"4px 10px",fontSize:11}} onClick={()=>setShowRev(a.id)}>Rate</Btn>
+            </div>
+          </div>
+        </div>)}
+      </div>}
+      {/* My Posts */}
+      {myPosts.length>0&&<div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:14}}>
+        <div style={{fontSize:11,fontWeight:700,color:C.muted,letterSpacing:.8,textTransform:"uppercase",marginBottom:12}}>My Posts</div>
+        {myPosts.map((p,i)=><div key={p.id} style={{borderTop:i>0?`1px solid ${C.border}`:"none",paddingTop:i>0?12:0,marginTop:i>0?12:0}}>
+          <div style={{display:"flex",justifyContent:"space-between"}}>
+            <div style={{fontSize:13,fontWeight:700,color:C.text}}>{p.title}</div>
+            <Tag label={`${p.applicants} 👥`} color={C.teal}/>
+          </div>
+          <div style={{fontSize:12,color:C.sub,marginTop:3}}>{p.category} · {p.posted}</div>
+        </div>)}
+      </div>}
+      {/* Payment */}
+      <div style={{background:C.goldDim,border:`1px solid ${C.goldBorder}`,borderRadius:16,padding:16}}>
+        <div style={{fontSize:11,fontWeight:700,color:C.gold,letterSpacing:.8,textTransform:"uppercase",marginBottom:10}}>Payment Methods</div>
+        {[["📱 bKash","01700-000000"],["📱 Nagad","01700-000000"],["🏦 Bank","Dutch-Bangla: 123-456-789"],["💵 Cash","Available on campus"]].map(([l,v])=><div key={l} style={{display:"flex",justifyContent:"space-between",fontSize:13,marginBottom:8}}>
+          <span style={{color:C.gold,fontWeight:700}}>{l}</span><span style={{color:C.sub}}>{v}</span>
+        </div>)}
+        <div style={{marginTop:10,fontSize:12,color:C.muted,lineHeight:1.6,borderTop:`1px solid ${C.border}`,paddingTop:10}}>⚠️ Always agree on payment before starting. Report fraud via Messages → Report.</div>
+      </div>
+    </div>
+    {showRev&&<ReviewModal postId={showRev} onClose={()=>setShowRev(null)} onSubmit={()=>setShowRev(null)}/>}
+  </div>;
+}
+
+/* ── MAIN APP ── */
+function App(){
+  const[user,setUser]=useState(null);
+  const[screen,setScreen]=useState("home");
+  const[posts,setPosts]=useState(POSTS);
+  const[myApps,setMyApps]=useState([]);
+
+  if(!user)return <Login onLogin={setUser}/>;
+
+  const screens={
+    home:<Home user={user} posts={posts} setScreen={setScreen} myApps={myApps}/>,
+    feed:<Feed posts={posts} setPosts={setPosts} user={user} myApps={myApps} setMyApps={setMyApps}/>,
+    post:<PostCreate user={user} setPosts={setPosts}/>,
+    messages:<Messages/>,
+    schedule:<Schedule/>,
+    me:<Me user={user} setUser={setUser} myApps={myApps} posts={posts}/>,
+  };
+
+  return <div style={{maxWidth:430,margin:"0 auto",minHeight:"100vh",background:C.bg,color:C.text,position:"relative"}}>
+    <div style={{minHeight:"100vh",overflowY:"auto",paddingBottom:70}}>{screens[screen]||screens.home}</div>
+    <Nav active={screen} setActive={setScreen}/>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

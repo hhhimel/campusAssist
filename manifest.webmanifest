@@ -1,0 +1,122 @@
+{
+  "name": "CampusAssist \u00b7 SAU Peer Help & Gigs",
+  "short_name": "CampusAssist",
+  "description": "Peer task, academic assistance & gig platform for SAU students, teachers, and staff \u2014 ultra-light offline PWA.",
+  "id": "./",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#06090F",
+  "theme_color": "#00BFA6",
+  "lang": "en",
+  "categories": [
+    "education",
+    "social",
+    "productivity"
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Desktop CampusAssist dashboard with multi-column gig discovery & direct chat"
+    },
+    {
+      "src": "icons/screenshot-narrow.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mobile CampusAssist PWA with quick stats, WhatsApp contact & offline persistence"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Discover Gigs",
+      "short_name": "Discover",
+      "url": "./index.html?tab=feed",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Post Request / Offer",
+      "short_name": "Post",
+      "url": "./index.html?tab=post",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "short_name": "Chat",
+      "url": "./index.html?tab=messages",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "My Schedule",
+      "short_name": "Schedule",
+      "url": "./index.html?tab=schedule",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "application/json": [
+          ".json"
+        ]
+      }
+    }
+  ]
+}
